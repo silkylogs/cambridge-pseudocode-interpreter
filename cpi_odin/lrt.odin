@@ -17,6 +17,10 @@ lrt_make :: proc(str: string) -> Lrt_State {
 	return Lrt_State { str = s, pos = 0, }
 }
 
+lrt_delete :: proc(rs: ^Lrt_State) {
+	delete(rs.str)
+}
+
 lrt_peek :: proc(rs: Lrt_State) -> rune {
 	return rune(rs.str[rs.pos])
 }
