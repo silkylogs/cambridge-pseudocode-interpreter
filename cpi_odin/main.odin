@@ -89,6 +89,14 @@ lex :: proc(str: string) -> [dynamic]Lexeme {
 				this_c = lrt_pop(&state)
 			}
 		}
+		else if c == '\n'
+		{
+			// Skip newlines
+			this_c := lrt_peek(state)
+			for this_c == '\n' {
+				this_c = lrt_pop(&state)
+			}
+		}
 		else 
 		{
 			panic(fmt.aprintf(`Unrecognized character '%v'`, c))
@@ -99,7 +107,6 @@ lex :: proc(str: string) -> [dynamic]Lexeme {
 }
 
 main :: proc() {
-	//fmt.printf("%#v\n", lex("// Multi line\n// empty comment"))
 }
 
 @(test)
@@ -171,33 +178,69 @@ test_space_comment :: proc(t: ^testing.T) {
 test_spaced :: proc(t: ^testing.T) {
 	expected := [dynamic]Lexeme  {
 		 Lexeme{
-				type = .Integer,
-				as_string = "0",
-				index = 0,
-				len = 1,
+			type = .Integer,
+			as_string = "0",
+			index = 0,
+			len = 1,
 		},
 		Lexeme{
-				type = .Integer,
-				as_string = "1",
-				index = 2,
-				len = 1,
+			type = .Integer,
+			as_string = "1",
+			index = 2,
+			len = 1,
 		},
 		Lexeme{
-				type = .Integer,
-				as_string = "2",
-				index = 4,
-				len = 1,
+			type = .Integer,
+			as_string = "2",
+			index = 4,
+			len = 1,
 		},
 		Lexeme{
-				type = .Integer,
-				as_string = "3",
-				index = 6,
-				len = 1,
+			type = .Integer,
+			as_string = "3",
+			index = 6,
+			len = 1,
 		},
 	}
 	defer delete(expected)
 
 	got := lex("0 1 2 3")
+	defer delete(got)
+
+	testing.expect(t, slice.equal(expected[:], got[:]))
+}
+
+@(test)
+test_newline :: proc(t: ^testing.T) {
+	expected := [dynamic]Lexeme  {
+		 Lexeme{
+			type = .Integer,
+			as_string = "0",
+			index = 0,
+			len = 1,
+		},
+		Lexeme{
+			type = .Integer,
+			as_string = "1",
+			index = 2,
+			len = 1,
+		},
+		Lexeme{
+			type = .Integer,
+			as_string = "2",
+			index = 4,
+			len = 1,
+		},
+		Lexeme{
+			type = .Integer,
+			as_string = "3",
+			index = 6,
+			len = 1,
+		},
+	}
+	defer delete(expected)
+
+	got := lex("0 1\n2 3")
 	defer delete(got)
 
 	testing.expect(t, slice.equal(expected[:], got[:]))
