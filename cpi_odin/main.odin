@@ -16,28 +16,6 @@ Lexeme :: struct #all_or_none {
 	len: int,
 }
 
-// -- Lexer runtime --
-
-Lexer_Runtime_State :: struct #all_or_none {
-	str: string,
-	pos: int,
-}
-
-peek :: proc(rs: Lexer_Runtime_State) -> rune {
-	return rune(rs.str[rs.pos])
-}
-
-pop :: proc(rs: ^Lexer_Runtime_State) -> rune {
-	if rs.pos < len(rs.str) - 1 {
-		rs.pos += 1
-		return rune(rs.str[rs.pos])
-	} else {
-		panic("")
-	}
-}
-
-// -- Lexer runtime --
-
 lex :: proc(str: string) -> [dynamic]Lexeme {
 	is_digit :: proc(c: rune) -> bool {
 		return c >= '0' && c <= '9'
@@ -54,21 +32,21 @@ lex :: proc(str: string) -> [dynamic]Lexeme {
 	cs[len(str)] = '\x00'
 	s := string(cs)
 
-	state := Lexer_Runtime_State {
+	state := Lrt_State {
 		str = s,
 		pos = 0,
 	}
 
 	for {
-		c := peek(state)
+		c := lrt_peek(state)
 
 		if is_digit(c) {
 			this_pos := state.pos
-			pop(&state)
+			lrt_pop(&state)
 
-			this_c := peek(state)
+			this_c := lrt_peek(state)
 			for is_digit(this_c) {
-				this_c = pop(&state)
+				this_c = lrt_pop(&state)
 			}
 
 			digits := s[this_pos: state.pos]
