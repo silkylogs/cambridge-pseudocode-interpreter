@@ -1,10 +1,20 @@
-package main
-
 // Lexer runtime
+
+package main
 
 Lrt_State :: struct #all_or_none {
 	str: string,
 	pos: int,
+}
+
+lrt_make :: proc(str: string) -> Lrt_State {
+	// Append a null terminator
+	cs := make([]u8, len(str) + 1)
+	copy(cs, str)
+	cs[len(str)] = '\x00'
+	s := string(cs)
+
+	return Lrt_State { str = s, pos = 0, }
 }
 
 lrt_peek :: proc(rs: Lrt_State) -> rune {

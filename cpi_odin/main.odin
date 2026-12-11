@@ -26,16 +26,7 @@ lex :: proc(str: string) -> [dynamic]Lexeme {
 	// Empty string check
 	if len(str) == 0 { return lexemes }
 
-	// Append a null terminator
-	cs := make([]u8, len(str) + 1)
-	copy(cs, str)
-	cs[len(str)] = '\x00'
-	s := string(cs)
-
-	state := Lrt_State {
-		str = s,
-		pos = 0,
-	}
+	state := lrt_make(str)
 
 	for {
 		c := lrt_peek(state)
@@ -49,7 +40,7 @@ lex :: proc(str: string) -> [dynamic]Lexeme {
 				this_c = lrt_pop(&state)
 			}
 
-			digits := s[this_pos: lrt_pos(state)]
+			digits := state.str[this_pos: lrt_pos(state)]
 			
 			length := lrt_pos(state) - this_pos
 
