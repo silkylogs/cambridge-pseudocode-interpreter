@@ -19,3 +19,7 @@ lrt_pop :: proc(rs: ^Lrt_State) -> rune {
 		panic("")
 	}
 }
+
+lrt_pos :: proc(rs: Lrt_State) -> int {
+	return rs.pos
+}

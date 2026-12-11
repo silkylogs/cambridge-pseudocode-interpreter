@@ -41,7 +41,7 @@ lex :: proc(str: string) -> [dynamic]Lexeme {
 		c := lrt_peek(state)
 
 		if is_digit(c) {
-			this_pos := state.pos
+			this_pos := lrt_pos(state)
 			lrt_pop(&state)
 
 			this_c := lrt_peek(state)
@@ -49,9 +49,9 @@ lex :: proc(str: string) -> [dynamic]Lexeme {
 				this_c = lrt_pop(&state)
 			}
 
-			digits := s[this_pos: state.pos]
+			digits := s[this_pos: lrt_pos(state)]
 			
-			length := state.pos - this_pos
+			length := lrt_pos(state) - this_pos
 
 			append(&lexemes, Lexeme {
 				type = .Integer,
