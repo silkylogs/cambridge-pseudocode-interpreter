@@ -1,3 +1,4 @@
 go.bat
 *.exe
 *.pdb
+*.rdi
