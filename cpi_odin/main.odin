@@ -21,6 +21,19 @@ lex :: proc(str: string) -> [dynamic]Lexeme {
 		return c >= '0' && c <= '9'
 	}
 
+	match_string :: proc(str: string, cmp: string) -> bool {
+		if len(str) < len(cmp) { return false }
+		
+		for c, i in cmp {
+			s := rune(str[i])
+			if s != c { 
+				return false 
+			}
+		}
+
+		return true
+	}
+
 	lexemes := make([dynamic]Lexeme)
 
 	// Empty string check
@@ -31,7 +44,8 @@ lex :: proc(str: string) -> [dynamic]Lexeme {
 	for {
 		c := lrt_peek(state)
 
-		if is_digit(c) {
+		if is_digit(c) // Parse number
+		{ 
 			this_pos := lrt_pos(state)
 			lrt_pop(&state)
 
@@ -50,10 +64,30 @@ lex :: proc(str: string) -> [dynamic]Lexeme {
 				len = length,
 				as_string = digits,
 			})
-		} else if c == '\x00' {
+		}
+		else if match_string(lrt_string(state), `//`) // Comment
+		{
+			// Skip comments
+			this_c := lrt_peek(state)
+			for this_c != '\n' && this_c != '\x00' {
+				this_c = lrt_pop(&state)
+			}
+		}
+		else if c == '\x00' // End of file
+		{ 
 			break
-		} else {
-			panic("Unrecognized character")
+		}
+		else if c == ' ' || c == '\t'
+		{
+			// Skip whitespace
+			this_c := lrt_peek(state)
+			for this_c == ' ' || this_c == '\t' {
+				this_c = lrt_pop(&state)
+			}
+		}
+		else 
+		{
+			panic(fmt.aprintf(`Unrecognized character '%v'`, c))
 		}
 	}
 
@@ -61,5 +95,5 @@ lex :: proc(str: string) -> [dynamic]Lexeme {
 }
 
 main :: proc() {
-	fmt.printf("%#v\n", lex("0123"))
+	fmt.printf("%#v\n", lex("0 1 2 3"))
 }

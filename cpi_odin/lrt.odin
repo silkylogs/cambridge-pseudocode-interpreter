@@ -30,6 +30,10 @@ lrt_pop :: proc(rs: ^Lrt_State) -> rune {
 	}
 }
 
+lrt_string :: proc(rs: Lrt_State) -> string {
+	return rs.str[rs.pos:]
+}
+
 lrt_pos :: proc(rs: Lrt_State) -> int {
 	return rs.pos
 }
