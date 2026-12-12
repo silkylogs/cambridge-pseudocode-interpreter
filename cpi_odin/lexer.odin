@@ -1,6 +1,8 @@
 #+feature dynamic-literals
 package main
 
+// TODO: Environment abstraction -> Better error handling
+
 import "core:fmt"
 import "core:strconv"
 import "core:testing"
@@ -9,7 +11,7 @@ import "core:slice"
 Lexeme_Type :: enum {
 	Integer,
 	Real,
-	Division,
+	Assignment,
 }
 
 Lexeme :: struct #all_or_none {
@@ -76,6 +78,21 @@ lex :: proc(str: string) -> [dynamic]Lexeme {
 			for this_c != '\n' && this_c != '\x00' {
 				this_c = lrt_pop(&state)
 			}
+		}
+		else if match_string(lrt_string(state), `<-`) // Assignment
+		{
+			this_pos := lrt_pos(state)
+			length := len(`<-`)
+
+			lrt_pop(&state)
+			lrt_pop(&state)
+
+			append(&lexemes, Lexeme {
+				type = .Assignment,
+				index = this_pos,
+				len = length,
+				as_string = `<-`,
+			})
 		}
 		else if c == '\x00' // End of file
 		{ 
@@ -239,6 +256,36 @@ test_newline :: proc(t: ^testing.T) {
 	defer delete(expected)
 
 	got := lex("0 1\n2 3")
+	defer delete(got)
+
+	testing.expect(t, slice.equal(expected[:], got[:]))
+}
+
+@(test)
+test_assignment :: proc(t: ^testing.T) {
+	expected := [dynamic]Lexeme  {
+		Lexeme{
+			type = .Assignment,
+			as_string = "<-",
+			index = 0,
+			len = 2,
+		},
+		Lexeme{
+			type = .Assignment,
+			as_string = "<-",
+			index = 2,
+			len = 2,
+		},
+		Lexeme{
+			type = .Assignment,
+			as_string = "<-",
+			index = 5,
+			len = 2,
+		},
+	}
+	defer delete(expected)
+
+	got := lex("<-<- <-")
 	defer delete(got)
 
 	testing.expect(t, slice.equal(expected[:], got[:]))
