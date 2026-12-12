@@ -17,7 +17,7 @@ Value :: struct {
 	name: string,
 	type: Value_Type,
 	using value: struct #raw_union {
-		as_integer: int `raw_union_tag:type=.Integer,`,
+		as_integer: int `raw_union_tag:"type=.Integer,"`,
 	}
 }
 
@@ -35,7 +35,7 @@ Stmt_Params_Assignment :: struct {
 Statement :: struct {
 	kind: Statement_Kind,
 	using _: struct #raw_union {
-		as_assignment: Stmt_Params_Assignment `raw_union_tag:kind=.Expression,`,
+		as_assignment: Stmt_Params_Assignment `raw_union_tag:"kind=.Expression,"`,
 	}
 }
 
@@ -62,7 +62,7 @@ Instr_Params_Assignment :: struct {
 Instruction :: struct {
 	kind: Instruction_Kind,
 	using params: struct #raw_union {
-		as_assignment: Instr_Params_Assignment `raw_union_tag:kind=.Assignment,`,
+		as_assignment: Instr_Params_Assignment `raw_union_tag:"kind=.Assignment,"`,
 	}
 }
 
