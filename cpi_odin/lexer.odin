@@ -8,6 +8,7 @@ import "core:strconv"
 import "core:testing"
 import "core:slice"
 
+// Should differentiate identifiers from literals
 Lexeme_Type :: enum {
 	Integer,
 	Real,
