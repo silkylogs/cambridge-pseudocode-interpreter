@@ -10,9 +10,12 @@ main :: proc() {
 	lexemes := lex("1 <- 2")
 	defer delete(lexemes)
 
-	instrs := parse_expression(lexemes)
+	instrs := parse_expression(lexemes[:])
 	defer delete(instrs)
 
-	fmt.printfln("%#v", lexemes)
-	fmt.printfln("%#v", instrs)
+	fmt.printfln("Lexemes: %v", lexemes)
+	fmt.printfln("Instructions: %#v", instrs)
+	fmt.printfln("Params: %#v", instrs[0].params.as_assignment)
+	fmt.printfln("Dst: %#v", instrs[0].params.as_assignment.dst.value)
+	fmt.printfln("Src: %#v", instrs[0].params.as_assignment.src.value)
 }
