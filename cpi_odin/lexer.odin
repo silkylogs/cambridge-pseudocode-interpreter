@@ -152,7 +152,7 @@ lex :: proc(str: string) -> [dynamic]Lexeme {
 
 
 @(test)
-test_empty :: proc(t: ^testing.T) {
+test_lex_empty :: proc(t: ^testing.T) {
 	expected := make([dynamic]Lexeme)
 	defer delete(expected)
 
@@ -163,7 +163,7 @@ test_empty :: proc(t: ^testing.T) {
 }
 
 @(test)
-test_integer :: proc(t: ^testing.T) {
+test_lex_integer :: proc(t: ^testing.T) {
 	expected := [dynamic]Lexeme  {
 		Lexeme {
 				type = .Integer,
@@ -181,7 +181,7 @@ test_integer :: proc(t: ^testing.T) {
 }
 
 @(test)
-test_comment :: proc(t: ^testing.T) {
+test_lex_comment :: proc(t: ^testing.T) {
 	expected := [dynamic]Lexeme  {
 		Lexeme{
 				type = .Integer,
@@ -199,7 +199,7 @@ test_comment :: proc(t: ^testing.T) {
 }
 
 @(test)
-test_space_comment :: proc(t: ^testing.T) {
+test_lex_space_comment :: proc(t: ^testing.T) {
 	expected := [dynamic]Lexeme  {
 		Lexeme{
 				type = .Integer,
@@ -217,7 +217,7 @@ test_space_comment :: proc(t: ^testing.T) {
 }
 
 @(test)
-test_spaced :: proc(t: ^testing.T) {
+test_lex_spaced :: proc(t: ^testing.T) {
 	expected := [dynamic]Lexeme  {
 		 Lexeme{
 			type = .Integer,
@@ -253,7 +253,7 @@ test_spaced :: proc(t: ^testing.T) {
 }
 
 @(test)
-test_newline :: proc(t: ^testing.T) {
+test_lex_newline :: proc(t: ^testing.T) {
 	expected := [dynamic]Lexeme  {
 		 Lexeme{
 			type = .Integer,
@@ -289,7 +289,7 @@ test_newline :: proc(t: ^testing.T) {
 }
 
 @(test)
-test_double_newline :: proc(t: ^testing.T) {
+test_lex_double_newline :: proc(t: ^testing.T) {
 	expected := [dynamic]Lexeme  {
 		 Lexeme{
 			type = .Integer,
@@ -325,7 +325,7 @@ test_double_newline :: proc(t: ^testing.T) {
 }
 
 @(test)
-test_assignment :: proc(t: ^testing.T) {
+test_lex_assignment :: proc(t: ^testing.T) {
 	expected := [dynamic]Lexeme  {
 		Lexeme{
 			type = .Assignment,
@@ -355,7 +355,7 @@ test_assignment :: proc(t: ^testing.T) {
 }
 
 @(test)
-test_identifier :: proc(t: ^testing.T) {
+test_lex_identifier :: proc(t: ^testing.T) {
 	expected := [dynamic]Lexeme  {
         Lexeme{
                 type = .Integer,
