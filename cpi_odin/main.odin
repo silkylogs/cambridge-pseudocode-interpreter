@@ -10,6 +10,8 @@ main :: proc() {
 	lexemes := lex("Foo <- 2")
 	defer delete(lexemes)
 
-	expr := parse_expression(lexemes[:])
-	defer delete_statement(expr)
+	stmt := parse_expression(lexemes[:])
+	defer delete_statement(stmt)
+
+	execute_statement(stmt)
 }
