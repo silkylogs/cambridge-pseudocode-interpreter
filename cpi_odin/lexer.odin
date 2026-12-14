@@ -14,6 +14,7 @@ Lexeme_Type :: enum {
 	Integer,
 	Real,
 	Assignment,
+	Identifier,
 }
 
 Lexeme :: struct #all_or_none {
@@ -96,9 +97,29 @@ lex :: proc(str: string) -> [dynamic]Lexeme {
 				as_string = `<-`,
 			})
 		}
-		else if c >= 'A' && c <= 'Z' || c >= 'a' && c <= 'z' // Identifier
+		else if c >= 'A' && c <= 'Z' || c >= 'a' && c <= 'z' || c == '_' // Identifier
 		{
-			lrt_pop(&state) // TODO
+			this_pos := lrt_pos(state)
+			this_c := lrt_pop(&state)
+			for (
+				this_c >= 'A' && this_c <= 'Z' || 
+				this_c >= 'a' && this_c <= 'z' ||
+				this_c >= '0' && this_c <= '9' ||
+				this_c == '_'
+			) {
+				this_c = lrt_pop(&state)
+			}
+
+			pos_end := lrt_pos(state)
+			length := pos_end - this_pos
+			identifer_string := str[this_pos:pos_end]
+
+			append(&lexemes, Lexeme {
+				type = .Identifier,
+				index = this_pos,
+				len = length,
+				as_string = identifer_string,
+			})
 		}
 		else if c == '\x00' // End of file
 		{ 
@@ -328,6 +349,48 @@ test_assignment :: proc(t: ^testing.T) {
 	defer delete(expected)
 
 	got := lex("<-<- <-")
+	defer delete(got)
+
+	testing.expect(t, slice.equal(expected[:], got[:]))
+}
+
+@(test)
+test_identifier :: proc(t: ^testing.T) {
+	expected := [dynamic]Lexeme  {
+        Lexeme{
+                type = .Integer,
+                as_string = "9",
+                index = 0,
+                len = 1,
+        },
+        Lexeme{
+                type = .Identifier,
+                as_string = "Foo",
+                index = 1,
+                len = 3,
+        },
+        Lexeme{
+                type = .Identifier,
+                as_string = "Bar",
+                index = 5,
+                len = 3,
+        },
+        Lexeme{
+                type = .Identifier,
+                as_string = "foo",
+                index = 9,
+                len = 3,
+        },
+        Lexeme{
+                type = .Identifier,
+                as_string = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789",
+                index = 13,
+                len = 62,
+        },
+	}
+	defer delete(expected)
+
+	got := lex("9Foo Bar foo abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789")
 	defer delete(got)
 
 	testing.expect(t, slice.equal(expected[:], got[:]))
