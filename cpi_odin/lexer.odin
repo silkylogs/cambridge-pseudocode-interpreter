@@ -7,6 +7,7 @@ import "core:fmt"
 import "core:strconv"
 import "core:testing"
 import "core:slice"
+import "core:log"
 
 // Should differentiate identifiers from literals
 Lexeme_Type :: enum {
@@ -94,6 +95,10 @@ lex :: proc(str: string) -> [dynamic]Lexeme {
 				len = length,
 				as_string = `<-`,
 			})
+		}
+		else if c >= 'A' && c <= 'Z' || c >= 'a' && c <= 'z' // Identifier
+		{
+			lrt_pop(&state) // TODO
 		}
 		else if c == '\x00' // End of file
 		{ 
@@ -257,6 +262,42 @@ test_newline :: proc(t: ^testing.T) {
 	defer delete(expected)
 
 	got := lex("0 1\n2 3")
+	defer delete(got)
+
+	testing.expect(t, slice.equal(expected[:], got[:]))
+}
+
+@(test)
+test_double_newline :: proc(t: ^testing.T) {
+	expected := [dynamic]Lexeme  {
+		 Lexeme{
+			type = .Integer,
+			as_string = "0",
+			index = 0,
+			len = 1,
+		},
+		Lexeme{
+			type = .Integer,
+			as_string = "1",
+			index = 2,
+			len = 1,
+		},
+		Lexeme{
+			type = .Integer,
+			as_string = "2",
+			index = 5,
+			len = 1,
+		},
+		Lexeme{
+			type = .Integer,
+			as_string = "3",
+			index = 7,
+			len = 1,
+		},
+	}
+	defer delete(expected)
+
+	got := lex("0 1\n\n2 3")
 	defer delete(got)
 
 	testing.expect(t, slice.equal(expected[:], got[:]))
