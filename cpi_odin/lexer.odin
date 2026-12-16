@@ -15,6 +15,8 @@ Lexeme_Type :: enum {
 	Real,
 	Assignment,
 	Identifier,
+	Declare,
+	Colon,
 }
 
 Lexeme :: struct #all_or_none {
@@ -87,8 +89,9 @@ lex :: proc(str: string) -> [dynamic]Lexeme {
 			this_pos := lrt_pos(state)
 			length := len(`<-`)
 
-			lrt_pop(&state)
-			lrt_pop(&state)
+			for _ in 0..<length {
+				lrt_pop(&state)
+			}
 
 			append(&lexemes, Lexeme {
 				type = .Assignment,
@@ -97,6 +100,41 @@ lex :: proc(str: string) -> [dynamic]Lexeme {
 				as_string = `<-`,
 			})
 		}
+		else if match_string(lrt_string(state), `DECLARE`) // Declaration
+		{
+			this_pos := lrt_pos(state)
+			length := len(`DECLARE`)
+
+			for _ in 0..<length {
+				lrt_pop(&state)
+			}
+
+			append(&lexemes, Lexeme {
+				type = .Declare,
+				index = this_pos,
+				len = length,
+				as_string = `DECLARE`,
+			})
+		}
+		else if match_string(lrt_string(state), `:`)
+		{
+			this_pos := lrt_pos(state)
+			length := len(`:`)
+
+			for _ in 0..<length {
+				lrt_pop(&state)
+			}
+
+			append(&lexemes, Lexeme {
+				type = .Colon,
+				index = this_pos,
+				len = length,
+				as_string = `:`,
+			})
+		}
+
+		// Note: underscores are lexed even if the language forbids them in identifiers
+		// the lexing is done for printing better error messages
 		else if c >= 'A' && c <= 'Z' || c >= 'a' && c <= 'z' || c == '_' // Identifier
 		{
 			this_pos := lrt_pos(state)

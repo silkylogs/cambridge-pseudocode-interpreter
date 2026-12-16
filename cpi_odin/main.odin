@@ -6,7 +6,7 @@ import "core:strconv"
 import "core:testing"
 import "core:slice"
 
-main :: proc() {
+main :: proc() { /*
 	lexemes := lex("Foo <- 2")
 	defer delete(lexemes)
 
@@ -14,4 +14,4 @@ main :: proc() {
 	defer delete_statement(stmt)
 
 	execute_statement(stmt)
-}
+*/}

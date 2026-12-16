@@ -9,6 +9,17 @@ import "core:sort"
 import "base:runtime"
 import "core:strings"
 
+// The program is a collection of data and code
+Program :: struct {
+	// A simple map is just fine when every variable is global
+	// Alternatively, this could be hacked around when the string has some sort of namespace character that differentiates variables with the same name in different scopes. I prefer a more type safe approach but again, this *will* do when i'm doing something as simple as "foo = 1 + 1"
+	data: map[string]Value,
+
+	code: [dynamic]Statement,
+}
+
+// ---
+
 // Throwaway
 execute_statement :: proc(stmt: Statement) {
 	prog := Program {}

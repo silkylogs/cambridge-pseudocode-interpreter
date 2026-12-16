@@ -8,6 +8,9 @@ import "core:slice"
 import "core:sort"
 import "base:runtime"
 import "core:strings"
+import "core:log"
+
+// --
 
 Value_Type :: enum {
 	Integer,
@@ -22,11 +25,7 @@ Value :: struct {
 	}
 }
 
-Statement_Kind :: enum {
-	// It'd be inaccurate to consider a function call with side effects an assignment
-	// This sort of acts as a miscellaneous category
-	Expression,
-}
+// -- Expression --
 
 Expression_Instruction_Kind :: enum {
 	Assignment,
@@ -48,26 +47,11 @@ Stmt_Params_Expression :: struct {
 	instructions: [dynamic]Expression_Instruction
 }
 
-Statement :: struct {
-	kind: Statement_Kind,
-	using _: struct #raw_union {
-		as_expression: Stmt_Params_Expression `raw_union_tag:"kind=.Expression,"`,
-	}
+delete_stmt_params_expression :: proc(e: Stmt_Params_Expression) {
+	delete(e.instructions)
 }
 
-// The program is a collection of data and code
-Program :: struct {
-	// A simple map is just fine when every variable is global
-	// Alternatively, this could be hacked around when the string has some sort of namespace character that differentiates variables with the same name in different scopes. I prefer a more type safe approach but again, this *will* do when i'm doing something as simple as "foo = 1 + 1"
-	data: map[string]Value,
-
-	code: [dynamic]Statement,
-}
-
-// ---
-
-
-parse_expression :: proc(ls: []Lexeme) -> Statement {
+parse_expression :: proc(ls: []Lexeme) -> Stmt_Params_Expression {
 	get_leftmost_highestpred_operator_location :: proc(lexemes: [dynamic]Lexeme) -> (int, bool) {
 		lexeme_is_operator :: proc(l: Lexeme) -> bool {
 			return l.type == .Assignment
@@ -283,11 +267,8 @@ parse_expression :: proc(ls: []Lexeme) -> Statement {
 			if operands_other_than_fold_result_present(lexemes) {
 				panic("After folding the entirety of the expression, extraneous operands have been found.")
 			} else {
-				return Statement {
-					kind = .Expression,
-					as_expression = Stmt_Params_Expression {
-						instructions = instructions
-					},
+				return Stmt_Params_Expression {
+					instructions = instructions
 				}
 			}
 		}
@@ -336,42 +317,32 @@ parse_expression :: proc(ls: []Lexeme) -> Statement {
 	}
 }
 
-delete_statement :: proc(stmt: Statement) {
-	switch stmt.kind {
-		case .Expression:
-			delete(stmt.as_expression.instructions)
-	}
-}
-
 @(test)
 test_parser_assignment :: proc(t: ^testing.T) {
-	expected := Statement{
-		kind = .Expression,
-		as_expression = Stmt_Params_Expression{
-			instructions = [dynamic]Expression_Instruction {
-				Expression_Instruction {
-					kind = .Assignment,
-					as_assignment = Expression_Instr_Params_Assignment{
-						dst = Value{
-							name = "Foo",
-							type = .Integer,
-						},
-						src = Value{
-							name = "2",
-							type = .Integer,
-							as_integer = 2,
-						},
+	expected := Stmt_Params_Expression {
+		instructions = [dynamic]Expression_Instruction {
+			Expression_Instruction {
+				kind = .Assignment,
+				as_assignment = Expression_Instr_Params_Assignment {
+					dst = Value {
+						name = "Foo",
+						type = .Integer,
+					},
+					src = Value {
+						name = "2",
+						type = .Integer,
+						as_integer = 2,
 					},
 				},
 			},
 		},
 	}
-	defer delete_statement(expected)
+	defer delete_stmt_params_expression(expected)
 
 	lexemes := lex("Foo <- 2")
 	defer delete(lexemes)
 	got := parse_expression(lexemes[:])
-	defer delete_statement(got)
+	defer delete_stmt_params_expression(got)
 
 	expected_string := fmt.aprint(expected)
 	defer delete(expected_string)
@@ -379,3 +350,75 @@ test_parser_assignment :: proc(t: ^testing.T) {
 	defer delete(got_string)
 	testing.expect(t, expected_string == got_string)
 }
+
+// -- Variable declaration --
+
+Stmt_Params_Variable_Declaration :: struct {
+	identifier: Lexeme,
+	type: Lexeme,
+}
+
+parse_variable_declaration :: proc(ls: []Lexeme) -> Stmt_Params_Variable_Declaration {
+	if ls[0].type == .Declare {
+		if ls[2].type == .Colon {
+			return Stmt_Params_Variable_Declaration {
+				identifier = ls[1],
+				type = ls[3],
+			}
+		}
+	}
+
+	panic("")
+	//return Stmt_Params_Variable_Declaration {}
+}
+
+@(test)
+test_parser_variable_declaration :: proc(t: ^testing.T) {
+	expected := Stmt_Params_Variable_Declaration {
+		identifier = Lexeme {
+			type = .Identifier,
+			as_string = "Counter",
+			index = 8,
+			len = 7,
+		},
+		type = Lexeme {
+			type = .Identifier,
+			as_string = "INTEGER",
+			index = 18,
+			len = 7,
+		},
+	}
+
+	lexemes := lex("DECLARE Counter : INTEGER")
+	defer delete(lexemes)
+	got := parse_variable_declaration(lexemes[:])
+
+	testing.expect(t, expected == got)
+}
+
+
+// ---
+
+Statement_Kind :: enum {
+	// It'd be inaccurate to consider a function call with side effects an assignment
+	// This sort of acts as a miscellaneous category
+	Expression,
+	Variable_Declaration
+}
+
+Statement :: struct {
+	kind: Statement_Kind,
+	using _: struct #raw_union {
+		as_expression: Stmt_Params_Expression `raw_union_tag:"kind=.Expression,"`,
+	}
+}
+
+delete_statement :: proc(stmt: Statement) {
+}
+
+
+
+
+
+
+// ---
