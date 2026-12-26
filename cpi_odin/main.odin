@@ -6,12 +6,8 @@ import "core:strconv"
 import "core:testing"
 import "core:slice"
 
-main :: proc() { /*
-	lexemes := lex("Foo <- 2")
-	defer delete(lexemes)
+driver :: proc()
 
-	stmt := parse_expression(lexemes[:])
-	defer delete_statement(stmt)
-
-	execute_statement(stmt)
-*/}
+main :: proc() {
+	driver()
+}
