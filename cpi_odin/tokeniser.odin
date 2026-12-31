@@ -265,6 +265,7 @@ match_identifier :: proc(str: string) -> (TokenKind, int, bool) {
 }
 
 match_date_literal :: proc(str: string) -> (TokenKind, int, bool) {
+
     if len(str) < 10 {
         return TokenKind {}, 0, false
     }
