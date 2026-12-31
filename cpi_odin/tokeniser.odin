@@ -12,9 +12,12 @@ isalpha :: proc(c: u8) -> bool {
         || c >= 'A' && c <= 'Z'
 }
 
+isnum :: proc(c: u8) -> bool {
+    return c >= '0' && c <= '9'
+}
+
 isalnum :: proc(c: u8) -> bool {
-    return isalpha(c) \
-        || c >= '0' && c <= '9'
+    return isalpha(c) || isnum(c)
 }
 
 // ---
@@ -264,13 +267,58 @@ match_identifier :: proc(str: string) -> (TokenKind, int, bool) {
     }
 }
 
+// i'm going to allow d.../m.../y... for now
 match_date_literal :: proc(str: string) -> (TokenKind, int, bool) {
+    str_slice := str[:]
+    length := 0
 
-    if len(str) < 10 {
+    // parse dd...
+    str_slice = str[length:]
+    for c in str_slice {
+        if isnum(u8(c)) {
+            length += 1
+        } else {
+            break
+        }
+    }
+
+    // parse /
+    str_slice = str[length:]
+    if str_slice[0] == '/' {
+        length += 1
+    } else {
         return TokenKind {}, 0, false
     }
 
-    return .LITERAL_DATE, 10, true
+    // parse mm...
+    str_slice = str[length:]
+    for c in str_slice {
+        if isnum(u8(c)) {
+            length += 1
+        } else {
+            break
+        }
+    }
+
+    // parse /
+    str_slice = str[length:]
+    if str_slice[0] == '/' {
+        length += 1
+    } else {
+        return TokenKind {}, 0, false
+    }
+
+    // parse yyyy...
+    str_slice = str[length:]
+    for c in str_slice {
+        if isnum(u8(c)) {
+            length += 1
+        } else {
+            break
+        }
+    }
+
+    return .LITERAL_DATE, length, true
 }
 
 

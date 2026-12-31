@@ -38,7 +38,8 @@ test_tokenise_single :: proc(t: ^testing.T) {
         length = len(expected_str),
     }
 
-    testing.expect(t, token == expected)
+    test_passed := token == expected
+        testing.expect(t, test_passed)
 }
 
 @test
@@ -55,7 +56,8 @@ test_tokenise_single_literal_integer :: proc(t: ^testing.T) {
             length = len(str),
         }
 
-        testing.expect(t, token == expected)
+        test_passed := token == expected
+        testing.expect(t, test_passed)
     }
     {
         str := "5"
@@ -69,7 +71,8 @@ test_tokenise_single_literal_integer :: proc(t: ^testing.T) {
             length = len(str),
         }
 
-        testing.expect(t, token == expected)
+        test_passed := token == expected
+        testing.expect(t, test_passed)
     }
 }
 
@@ -87,7 +90,8 @@ test_tokenise_single_literal_real :: proc(t: ^testing.T) {
             length = len(str),
         }
 
-        testing.expect(t, token == expected)
+        test_passed := token == expected
+        testing.expect(t, test_passed)
     }
     {
         str := "0.3"
@@ -101,7 +105,8 @@ test_tokenise_single_literal_real :: proc(t: ^testing.T) {
             length = len(str),
         }
 
-        testing.expect(t, token == expected)
+        test_passed := token == expected
+        testing.expect(t, test_passed)
     }
     // let some other pass handle cases like this
     {
@@ -116,7 +121,8 @@ test_tokenise_single_literal_real :: proc(t: ^testing.T) {
             length = len(str),
         }
 
-        testing.expect(t, token == expected)
+        test_passed := token == expected
+        testing.expect(t, test_passed)
     }
     // let some other pass handle cases like this
     {
@@ -131,7 +137,8 @@ test_tokenise_single_literal_real :: proc(t: ^testing.T) {
             length = len(str),
         }
 
-        testing.expect(t, token == expected)
+        test_passed := token == expected
+        testing.expect(t, test_passed)
     }
 }
 
@@ -149,7 +156,8 @@ test_tokenise_single_literal_char :: proc(t: ^testing.T) {
             length = len(str),
         }
 
-        testing.expect(t, token == expected)
+        test_passed := token == expected
+        testing.expect(t, test_passed)
     }
     {
         str := `'@'`
@@ -163,7 +171,8 @@ test_tokenise_single_literal_char :: proc(t: ^testing.T) {
             length = len(str),
         }
 
-        testing.expect(t, token == expected)
+        test_passed := token == expected
+        testing.expect(t, test_passed)
     }
     // let some other pass handle cases like this
     {
@@ -178,7 +187,8 @@ test_tokenise_single_literal_char :: proc(t: ^testing.T) {
             length = len(str),
         }
 
-        testing.expect(t, token == expected)
+        test_passed := token == expected
+        testing.expect(t, test_passed)
     }
 }
 
@@ -196,7 +206,8 @@ test_tokenise_single_literal_string :: proc(t: ^testing.T) {
             length = len(str),
         }
 
-        testing.expect(t, token == expected)
+        test_passed := token == expected
+        testing.expect(t, test_passed)
     }
     {
         str := `""`
@@ -210,7 +221,8 @@ test_tokenise_single_literal_string :: proc(t: ^testing.T) {
             length = len(str),
         }
 
-        testing.expect(t, token == expected)
+        test_passed := token == expected
+        testing.expect(t, test_passed)
     }
 }
 
@@ -228,7 +240,8 @@ test_tokenise_single_literal_bool :: proc(t: ^testing.T) {
             length = len(str),
         }
 
-        testing.expect(t, token == expected)
+        test_passed := token == expected
+        testing.expect(t, test_passed)
     }
     {
         str := `FALSE`
@@ -242,7 +255,8 @@ test_tokenise_single_literal_bool :: proc(t: ^testing.T) {
             length = len(str),
         }
 
-        testing.expect(t, token == expected)
+        test_passed := token == expected
+        testing.expect(t, test_passed)
     }
 }
 
@@ -260,7 +274,8 @@ test_tokenise_single_literal_date :: proc(t: ^testing.T) {
             length = len(str),
         }
 
-        testing.expect(t, token == expected)
+        test_passed := token == expected
+        testing.expect(t, test_passed)
     }
     // let some other pass handle cases like this
     {
@@ -275,7 +290,8 @@ test_tokenise_single_literal_date :: proc(t: ^testing.T) {
             length = len(str),
         }
 
-        testing.expect(t, token == expected)
+        test_passed := token == expected
+        testing.expect(t, test_passed)
     }
     // let some other pass handle cases like this
     {
@@ -290,7 +306,8 @@ test_tokenise_single_literal_date :: proc(t: ^testing.T) {
             length = len(str),
         }
 
-        testing.expect(t, token == expected)
+        test_passed := token == expected
+        testing.expect(t, test_passed)
     }
     // let some other pass handle cases like this
     {
@@ -305,7 +322,8 @@ test_tokenise_single_literal_date :: proc(t: ^testing.T) {
             length = len(str),
         }
 
-        testing.expect(t, token == expected)
+        test_passed := token == expected
+        testing.expect(t, test_passed)
     }
         // let some other pass handle cases like this
     {
@@ -320,7 +338,8 @@ test_tokenise_single_literal_date :: proc(t: ^testing.T) {
             length = len(str),
         }
 
-        testing.expect(t, token == expected)
+        test_passed := token == expected
+        testing.expect(t, test_passed)
     }
 }
 
@@ -339,7 +358,8 @@ test_tokenise_single_identifier :: proc(t: ^testing.T) {
             length = len(str),
         }
 
-        testing.expect(t, token == expected)
+        test_passed := token == expected
+        testing.expect(t, test_passed)
     }
     {
         str := `Count93403`
@@ -353,7 +373,8 @@ test_tokenise_single_identifier :: proc(t: ^testing.T) {
             length = len(str),
         }
 
-        testing.expect(t, token == expected)
+        test_passed := token == expected
+        testing.expect(t, test_passed)
     }
     // let some other pass handle cases like this
     {
@@ -368,7 +389,8 @@ test_tokenise_single_identifier :: proc(t: ^testing.T) {
             length = len(str),
         }
 
-        testing.expect(t, token == expected)
+        test_passed := token == expected
+        testing.expect(t, test_passed)
     }
     // let some other pass handle cases like this
     {
@@ -383,7 +405,8 @@ test_tokenise_single_identifier :: proc(t: ^testing.T) {
             length = len(str),
         }
 
-        testing.expect(t, token == expected)
+        test_passed := token == expected
+        testing.expect(t, test_passed)
     }
 }
 
@@ -429,6 +452,7 @@ test_tokenise_variable_declaration :: proc(t: ^testing.T) {
     defer delete(expected)
 
     str := "DECLARE Foo : Bar"
+
     got := make([dynamic]Token)
     defer delete(got)
     
