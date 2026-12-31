@@ -6,6 +6,7 @@ import "core:strconv"
 import "core:testing"
 import "core:slice"
 import "core:log"
+import "core:math"
 
 isalpha :: proc(c: u8) -> bool {
     return c >= 'a' && c <= 'z' \
@@ -122,8 +123,8 @@ TOKEN_MAP := map[string]TokenKind {
     "<=" = .OP_LESS_THAN_OR_EQUALS,
     "<"  = .OP_LESS_THAN,
 
-    `'` = .PUNC_DOUBLE_QUOTE,
-    `"` = .PUNC_SINGLE_QUOTE,
+    "'" = .PUNC_SINGLE_QUOTE,
+    "\"" = .PUNC_DOUBLE_QUOTE,
     " " = .WHITESPACE,
     "\t" = .WHITESPACE,
     "\n" = .NEWLINE,
@@ -134,7 +135,7 @@ TOKEN_MAP := map[string]TokenKind {
 
     `//` = .COMMENT,
     "/"  = .OP_REAL_DIV,
-    
+
 
     ">=" = .OP_GREATER_THAN_OR_EQUALS,
     ">"  = .OP_GREATER_THAN,
@@ -164,7 +165,7 @@ TOKEN_MAP := map[string]TokenKind {
     "DATE" = .ADT_DATE,
     "DECLARE" = .KEYWORD_DECLARE,
     "DIV" = .OP_DIV,
-    
+
     "ELSE" = .KEYWORD_ELSE,
     "ENDCASE" = .KEYWORD_ENDCASE,
     "ENDFUNCTION" = .KEYWORD_ENDFUNCTION,
@@ -173,29 +174,28 @@ TOKEN_MAP := map[string]TokenKind {
     "ENDTYPE" = .KEYWORD_ENDTYPE,
     "ENDFOR" = .KEYWORD_ENDFOR,
     "EOF" = .KEYWORD_EOF,
-    
-    "FALSE" = .LITERAL_BOOLEAN_FALSE,
+
     "FOR" = .KEYWORD_FOR,
     "FUNCTION" = .KEYWORD_FUNCTION,
-    
+
     "GETRECORD" = .KEYWORD_GETRECORD,
-    
+
     "IF" = .KEYWORD_IF,
     "INPUT" = .KEYWORD_INPUT,
     "INTEGER" = .KEYWORD_INTEGER,
-    
+
     "MOD" = .KEYWORD_MOD,
-    
+
     "NOT" = .OP_NOT,
-    
+
     "OPENFILE" = .KEYWORD_OPENFILE,
     "OR" = .KEYWORD_OR,
     "OTHERWISE" = .KEYWORD_OTHERWISE,
     "OUTPUT" = .KEYWORD_OUTPUT,
-    
+
     "PROCEDURE" = .KEYWORD_PROCEDURE,
     "PUTRECORD" = .KEYWORD_PUTRECORD,
-    
+
     "RANDOM" = .KEYWORD_RANDOM,
     "RANDOMBETWEEN" = .KEYWORD_RANDOMBETWEEN,
     "READ" = .KEYWORD_READ,
@@ -205,17 +205,16 @@ TOKEN_MAP := map[string]TokenKind {
     "RETURN" = .KEYWORD_RETURN,
     "RETURNS" = .KEYWORD_RETURNS,
     "RND" = .KEYWORD_RND,
-    
+
     "SEEK" = .KEYWORD_SEEK,
     "STEP" = .KEYWORD_STEP,
     "STRING" = .ADT_STRING,
-    
+
     "THEN" = .KEYWORD_THEN,
-    "TRUE" = .LITERAL_BOOLEAN_TRUE,
     "TYPE" = .KEYWORD_TYPE,
-    
+
     "UNTIL" = .KEYWORD_UNTIL,
-    
+
     "WHILE" = .KEYWORD_WHILE,
     "WRITE" = .KEYWORD_WRITE,
     "WRITEFILE" = .KEYWORD_WRITEFILE,
@@ -245,7 +244,7 @@ match_words :: proc(str: string) -> (TokenKind, int, bool) {
     return nil, 0, false
 }
 
-// including illegal ones with underscores in them. 
+// including illegal ones with underscores in them.
 // they will be reported in a later stage.
 match_identifier :: proc(str: string) -> (TokenKind, int, bool) {
     if len(str) <= 0 {
@@ -255,7 +254,7 @@ match_identifier :: proc(str: string) -> (TokenKind, int, bool) {
     if isalpha(u8(str[0])) || str[0] == '_' {
         length := 0
         for c in str {
-            if isalnum(u8(c)) || str[0] == '_' {
+            if isalnum(u8(c)) || c == '_' {
                 length += 1
             } else {
                 break
@@ -267,13 +266,116 @@ match_identifier :: proc(str: string) -> (TokenKind, int, bool) {
     }
 }
 
+match_literal_integer :: proc(str: string) -> (TokenKind, int, bool) {
+    if len(str) < 1 { return TokenKind{}, 0, false }
+
+    length := 0
+
+    if isnum(u8(str[0])) {
+        for c in str {
+            if isnum(u8(c)) {
+                length += 1
+            } else {
+                break
+            }
+        }
+        return .LITERAL_INTEGER, length, true
+    }
+    else { return TokenKind{}, 0, false }
+}
+
+match_literal_real :: proc(str: string) -> (TokenKind, int, bool) {
+    if len(str) < 2 { return TokenKind{}, 0, false }
+
+    length := 0
+    dot_count := 0
+
+    if isnum(u8(str[0])) || str[0] == '.' {
+        for c in str {
+            if c == '.' { dot_count += 1 }
+            if isnum(u8(c)) || c == '.' {
+                length += 1
+            } else {
+                break
+            }
+        }
+
+        if dot_count > 0 {
+            return .LITERAL_REAL, length, true
+        } else {
+            return TokenKind{}, 0, false
+        }
+    }
+    else { return TokenKind{}, 0, false }
+}
+
+match_literal_string :: proc(str: string) -> (TokenKind, int, bool) {
+    if len(str) < 2 { return TokenKind{}, 0, false }
+
+    length := 0
+
+    if str[0] == '"' {
+        for c in str[1:] {
+            length += 1
+            if c == '"' {
+                break
+            }
+        }
+        return .LITERAL_STRING, length+1, true
+    }
+    else { return TokenKind{}, 0, false }
+}
+
+match_literal_char :: proc(str: string) -> (TokenKind, int, bool) {
+    if len(str) < 2 { return TokenKind{}, 0, false }
+
+    length := 0
+
+    if str[0] == '\'' {
+        for c in str[1:] {
+            length += 1
+            if c == '\'' {
+                break
+            }
+        }
+        return .LITERAL_CHAR, length+1, true
+    }
+    else { return TokenKind{}, 0, false }
+}
+
+match_literal_boolean :: proc(str: string) -> (TokenKind, int, bool) {
+    if len(str) < math.min(len("TRUE"), len("FALSE")) {
+        return TokenKind{}, 0, false
+    }
+
+    if str[0] == 'T' \
+    && str[1] == 'R' \
+    && str[2] == 'U' \
+    && str[3] == 'E' {
+        return .LITERAL_BOOLEAN_TRUE, len("TRUE"), true
+    }
+    else if str[0] == 'F' \
+    && str[1] == 'A' \
+    && str[2] == 'L' \
+    && str[3] == 'S' \
+    && str[4] == 'E' {
+        return .LITERAL_BOOLEAN_FALSE, len("FALSE"), true
+    }
+    else {
+        return TokenKind{}, 0, false
+    }
+}
+
 // i'm going to allow d.../m.../y... for now
-match_date_literal :: proc(str: string) -> (TokenKind, int, bool) {
+match_literal_date :: proc(str: string) -> (TokenKind, int, bool) {
+    if len(str) < len(`d/m/y`) { return TokenKind{}, 0, false }
+
     str_slice := str[:]
     length := 0
 
-    // parse dd...
+    // parse d...
     str_slice = str[length:]
+    if len(str_slice) < 1 { return TokenKind{}, 0, false }
     for c in str_slice {
         if isnum(u8(c)) {
             length += 1
@@ -284,14 +386,16 @@ match_date_literal :: proc(str: string) -> (TokenKind, int, bool) {
 
     // parse /
     str_slice = str[length:]
+    if len(str_slice) < 1 { return TokenKind{}, 0, false }
     if str_slice[0] == '/' {
         length += 1
     } else {
         return TokenKind {}, 0, false
     }
 
-    // parse mm...
+    // parse m...
     str_slice = str[length:]
+    if len(str_slice) < 1 { return TokenKind{}, 0, false }
     for c in str_slice {
         if isnum(u8(c)) {
             length += 1
@@ -302,14 +406,16 @@ match_date_literal :: proc(str: string) -> (TokenKind, int, bool) {
 
     // parse /
     str_slice = str[length:]
+    if len(str_slice) < 1 { return TokenKind{}, 0, false }
     if str_slice[0] == '/' {
         length += 1
     } else {
         return TokenKind {}, 0, false
     }
 
-    // parse yyyy...
+    // parse y...
     str_slice = str[length:]
+    if len(str_slice) < 1 { return TokenKind{}, 0, false }
     for c in str_slice {
         if isnum(u8(c)) {
             length += 1
@@ -321,40 +427,60 @@ match_date_literal :: proc(str: string) -> (TokenKind, int, bool) {
     return .LITERAL_DATE, length, true
 }
 
-
-
 tokenise_single :: proc(str: string, current_idx: int) -> (Token, bool) {
     // skip comments
 
     remainder_of_string := str[current_idx:]
+    kind, length, found := TokenKind{}, int(0), false
 
-    kind, length, found := match_words(remainder_of_string)
+    kind, length, found = match_literal_boolean(remainder_of_string)
     if found {
-        rv := Token {
-            idx = current_idx,
-            length = length,
-            kind = kind,
-        }
+        rv := Token { kind = kind, idx = current_idx, length = length, };
+        return rv, true
+    }
+
+    kind, length, found = match_literal_date(remainder_of_string)
+        if found {
+        rv := Token { kind = kind, idx = current_idx, length = length, };
+        return rv, true
+    }
+
+    // Note: because of the rule of the maximal munch,
+    // real literals must be lexed before integer literals
+    // and before punctuation (i.e. "match_words")
+    kind, length, found = match_literal_real(remainder_of_string)
+        if found {
+        rv := Token { kind = kind, idx = current_idx, length = length, };
+        return rv, true
+    }
+
+    kind, length, found = match_literal_integer(remainder_of_string)
+        if found {
+        rv := Token { kind = kind, idx = current_idx, length = length, };
+        return rv, true
+    }
+
+    kind, length, found = match_literal_string(remainder_of_string)
+        if found {
+        rv := Token { kind = kind, idx = current_idx, length = length, };
+        return rv, true
+    }
+
+    kind, length, found = match_literal_char(remainder_of_string)
+        if found {
+        rv := Token { kind = kind, idx = current_idx, length = length, };
+        return rv, true
+    }
+
+    kind, length, found = match_words(remainder_of_string)
+        if found {
+        rv := Token { kind = kind, idx = current_idx, length = length, };
         return rv, true
     }
 
     kind, length, found = match_identifier(remainder_of_string)
-    if found {
-        rv := Token {
-            kind = kind,
-            idx = current_idx,
-            length = length,
-        }
-        return rv, true
-    }
-
-    kind, length, found = match_date_literal(remainder_of_string)
-    if found {
-        rv := Token {
-            kind = kind,
-            idx = current_idx,
-            length = length,
-        }
+        if found {
+        rv := Token { kind = kind, idx = current_idx, length = length, };
         return rv, true
     }
 
