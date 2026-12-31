@@ -312,7 +312,7 @@ match_literal_real :: proc(str: string) -> (TokenKind, int, bool) {
 match_literal_string :: proc(str: string) -> (TokenKind, int, bool) {
     if len(str) < 2 { return TokenKind{}, 0, false }
 
-    length := 0
+    length := 1
 
     if str[0] == '"' {
         for c in str[1:] {
@@ -321,7 +321,24 @@ match_literal_string :: proc(str: string) -> (TokenKind, int, bool) {
                 break
             }
         }
-        return .LITERAL_STRING, length+1, true
+        return .LITERAL_STRING, length, true
+    }
+    else { return TokenKind{}, 0, false }
+}
+
+match_comment :: proc(str: string) -> (TokenKind, int, bool) {
+    if len(str) < len(`//`) { return TokenKind{}, 0, false }
+
+    length := 2
+
+    if str[0] == '/' && str[1] == '/' {
+        for c in str[2:] {
+            length += 1
+            if c == '\n' {
+                break
+            }
+        }
+        return .COMMENT, length, true
     }
     else { return TokenKind{}, 0, false }
 }
@@ -427,64 +444,57 @@ match_literal_date :: proc(str: string) -> (TokenKind, int, bool) {
     return .LITERAL_DATE, length, true
 }
 
-tokenise_single :: proc(str: string, current_idx: int) -> (Token, bool) {
-    // skip comments
+tokenise_single :: proc(str: string) -> (TokenKind, int, bool) {
+    // Note: the order of the match statements are subject to maximal munch
 
-    remainder_of_string := str[current_idx:]
     kind, length, found := TokenKind{}, int(0), false
 
-    kind, length, found = match_literal_boolean(remainder_of_string)
+    kind, length, found = match_comment(str)
     if found {
-        rv := Token { kind = kind, idx = current_idx, length = length, };
-        return rv, true
+        return kind, length, found
     }
 
-    kind, length, found = match_literal_date(remainder_of_string)
+    kind, length, found = match_literal_boolean(str)
+    if found {
+        return kind, length, found
+    }
+
+    kind, length, found = match_literal_date(str)
         if found {
-        rv := Token { kind = kind, idx = current_idx, length = length, };
-        return rv, true
+        return kind, length, found
     }
 
-    // Note: because of the rule of the maximal munch,
-    // real literals must be lexed before integer literals
-    // and before punctuation (i.e. "match_words")
-    kind, length, found = match_literal_real(remainder_of_string)
+    kind, length, found = match_literal_real(str)
         if found {
-        rv := Token { kind = kind, idx = current_idx, length = length, };
-        return rv, true
+        return kind, length, found
     }
 
-    kind, length, found = match_literal_integer(remainder_of_string)
+    kind, length, found = match_literal_integer(str)
         if found {
-        rv := Token { kind = kind, idx = current_idx, length = length, };
-        return rv, true
+        return kind, length, found
     }
 
-    kind, length, found = match_literal_string(remainder_of_string)
+    kind, length, found = match_literal_string(str)
         if found {
-        rv := Token { kind = kind, idx = current_idx, length = length, };
-        return rv, true
+        return kind, length, found
     }
 
-    kind, length, found = match_literal_char(remainder_of_string)
+    kind, length, found = match_literal_char(str)
         if found {
-        rv := Token { kind = kind, idx = current_idx, length = length, };
-        return rv, true
+        return kind, length, found
     }
 
-    kind, length, found = match_words(remainder_of_string)
+    kind, length, found = match_words(str)
         if found {
-        rv := Token { kind = kind, idx = current_idx, length = length, };
-        return rv, true
+        return kind, length, found
     }
 
-    kind, length, found = match_identifier(remainder_of_string)
+    kind, length, found = match_identifier(str)
         if found {
-        rv := Token { kind = kind, idx = current_idx, length = length, };
-        return rv, true
+        return kind, length, found
     }
 
-    return Token {}, false
+    return TokenKind{}, int(0), false
 }
 
 tokenise :: proc(str: string, toks: ^[dynamic]Token) {
@@ -492,9 +502,15 @@ tokenise :: proc(str: string, toks: ^[dynamic]Token) {
 
     token, found := Token {}, true
     for found {
-        token, found = tokenise_single(str[:], current_idx)
+        remainder_of_string := str[current_idx:]
+        kind, length, found := tokenise_single(remainder_of_string)
         if found {
             current_idx += token.length
+            token := Token {
+                kind = kind,
+                length = length,
+                idx = current_idx,
+            }
             append(toks, token)
         }
     }
